@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#0b0617" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f0ff" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Épargne" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/favicon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <title>Épargne</title>
+</head>
+<body>
+  <!-- Animated background mesh -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- App shell -->
+  <div id="app" class="app">
+
+    <!-- Top: account selector -->
+    <header class="top-bar glass">
+      <button id="accountSelector" class="account-pill" aria-label="Changer de compte">
+        <span class="account-dot"></span>
+        <span class="account-name">—</span>
+        <span class="chev">⌄</span>
+      </button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Réglages">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </header>
+
+    <!-- Main scroll area, swaps between views -->
+    <main id="viewRoot" class="view-root">
+
+      <!-- VIEW: Home -->
+      <section class="view" data-view="home">
+        <div class="balance-card glass-strong">
+          <div class="balance-label">Total retiré</div>
+          <div class="balance-amount" id="balanceAmount">0,00 €</div>
+          <div class="balance-sub" id="balanceSub">Solde équilibré</div>
+          <div class="balance-stats">
+            <div class="stat">
+              <div class="stat-label">À remettre</div>
+              <div class="stat-value" id="statToBalance">0 €</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Moy. / mois</div>
+              <div class="stat-value" id="statMonthlyAvg">0 €</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Ce mois-ci</div>
+              <div class="stat-value" id="statThisMonth">0 €</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="newTransferBtn" class="cta-btn">
+          <span class="cta-icon">↗</span>
+          <span>Nouveau virement</span>
+        </button>
+
+        <div class="section-header">
+          <h2>Activité récente</h2>
+          <button class="link-btn" data-go="history">Tout voir</button>
+        </div>
+        <div id="recentList" class="list"></div>
+      </section>
+
+      <!-- VIEW: History -->
+      <section class="view" data-view="history" hidden>
+        <h1 class="view-title">Historique</h1>
+        <div class="filter-bar glass">
+          <button class="chip active" data-filter="all">Tout</button>
+          <button class="chip" data-filter="withdrawal">Retraits</button>
+          <button class="chip" data-filter="deposit">Dépôts</button>
+        </div>
+        <div id="historyList" class="list"></div>
+      </section>
+
+      <!-- VIEW: Stats -->
+      <section class="view" data-view="stats" hidden>
+        <h1 class="view-title">Statistiques</h1>
+
+        <div class="period-tabs glass">
+          <button class="period active" data-period="month">Ce mois</button>
+          <button class="period" data-period="3months">3 mois</button>
+          <button class="period" data-period="year">Année</button>
+          <button class="period" data-period="all">Tout</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="kpi glass">
+            <div class="kpi-label">Total retiré</div>
+            <div class="kpi-value" id="kpiTotal">0 €</div>
+          </div>
+          <div class="kpi glass">
+            <div class="kpi-label">Moyenne / mois</div>
+            <div class="kpi-value" id="kpiAvg">0 €</div>
+          </div>
+        </div>
+
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h3>Dépenses par catégorie</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="categoryChart" width="300" height="300"></canvas>
+            <div id="categoryLegend" class="legend"></div>
+          </div>
+        </div>
+
+        <div class="chart-card glass">
+          <div class="chart-header">
+            <h3>Évolution mensuelle</h3>
+          </div>
+          <div class="chart-body">
+            <canvas id="monthlyChart" width="320" height="180"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom tab bar -->
+    <nav class="tab-bar glass">
+      <button class="tab active" data-go="home" aria-label="Accueil">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+        <span>Accueil</span>
+      </button>
+      <button class="tab" data-go="history" aria-label="Historique">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Historique</span>
+      </button>
+      <button class="tab" data-go="stats" aria-label="Statistiques">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/></svg>
+        <span>Stats</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========= SHEETS ========= -->
+
+  <!-- Generic sheet overlay -->
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
+
+  <!-- Account picker sheet -->
+  <div id="accountSheet" class="sheet" hidden role="dialog" aria-label="Comptes">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Mes comptes</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div id="accountList" class="account-list"></div>
+    <button id="addAccountBtn" class="ghost-btn">+ Nouveau compte</button>
+  </div>
+
+  <!-- Account edit sheet -->
+  <div id="accountEditSheet" class="sheet" hidden role="dialog" aria-label="Compte">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="accountEditTitle">Nouveau compte</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div class="form">
+      <label class="field">
+        <span class="field-label">Nom du compte</span>
+        <input type="text" id="accNameInput" placeholder="Ex. Épargne Boursorama" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span class="field-label">Couleur</span>
+        <div id="accColorPicker" class="color-picker"></div>
+      </label>
+      <label class="field">
+        <span class="field-label">Lien appli banque <em>(optionnel)</em></span>
+        <input type="text" id="accBankUrlInput" placeholder="boursorama:// ou https://..." autocomplete="off" inputmode="url" />
+        <span class="field-hint">Ouvert depuis « Nouveau virement ». Laisse vide si non utilisé.</span>
+      </label>
+      <div class="form-actions">
+        <button id="deleteAccBtn" class="danger-btn" hidden>Supprimer</button>
+        <button id="saveAccBtn" class="primary-btn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New transfer sheet -->
+  <div id="transferSheet" class="sheet" hidden role="dialog" aria-label="Nouveau virement">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="transferTitle">Nouveau virement</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div class="form">
+
+      <div class="type-toggle" role="tablist">
+        <button class="type-opt active" data-type="withdrawal">Retrait</button>
+        <button class="type-opt" data-type="deposit">Dépôt / Remboursement</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Montant total</span>
+        <div class="amount-input-wrap">
+          <input type="text" id="totalAmountInput" inputmode="decimal" placeholder="0,00" />
+          <span class="currency">€</span>
+        </div>
+        <span class="field-hint" id="totalAmountHint"></span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Date</span>
+        <input type="date" id="transferDateInput" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Libellé du virement <em>(optionnel)</em></span>
+        <input type="text" id="transferLabelInput" placeholder="Ex. Virement du 14" autocomplete="off" />
+      </label>
+
+      <div class="splits-section">
+        <div class="splits-header">
+          <span class="field-label">Détail de la dépense</span>
+          <span class="splits-balance" id="splitsBalance"></span>
+        </div>
+        <div id="splitsList" class="splits-list"></div>
+        <button id="addSplitBtn" class="ghost-btn small">+ Ajouter une dépense</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Note <em>(optionnel)</em></span>
+        <textarea id="transferNoteInput" rows="2" placeholder="Note personnelle..."></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button id="deleteTransferBtn" class="danger-btn" hidden>Supprimer</button>
+        <button id="saveTransferBtn" class="primary-btn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category picker sheet -->
+  <div id="categorySheet" class="sheet" hidden role="dialog" aria-label="Catégorie">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Catégorie</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div id="categoryGrid" class="category-grid"></div>
+    <div class="add-cat-row">
+      <input type="text" id="newCatNameInput" placeholder="Nouvelle catégorie" autocomplete="off" />
+      <input type="text" id="newCatEmojiInput" placeholder="🏷️" maxlength="4" />
+      <button id="addCatBtn" class="ghost-btn small">+</button>
+    </div>
+  </div>
+
+  <!-- Settings sheet -->
+  <div id="settingsSheet" class="sheet" hidden role="dialog" aria-label="Réglages">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Réglages</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div class="settings-list">
+      <button class="settings-row" id="manageCategoriesBtn">
+        <span>🏷️ Gérer les catégories</span><span class="chev">›</span>
+      </button>
+      <button class="settings-row" id="exportDataBtn">
+        <span>⬇︎ Exporter les données (JSON)</span><span class="chev">›</span>
+      </button>
+      <button class="settings-row" id="importDataBtn">
+        <span>⬆︎ Importer des données</span><span class="chev">›</span>
+      </button>
+      <input type="file" id="importFileInput" accept="application/json" hidden />
+      <button class="settings-row danger" id="resetDataBtn">
+        <span>🗑️ Tout effacer</span><span class="chev">›</span>
+      </button>
+      <div class="settings-footer">
+        <p>Tes données sont stockées uniquement sur cet appareil.</p>
+        <p class="muted" id="versionLabel"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="confirmModal" class="modal" hidden role="alertdialog">
+    <div class="modal-card glass-strong">
+      <h3 id="confirmTitle">Confirmer</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="ghost-btn">Annuler</button>
+        <button id="confirmOk" class="danger-btn">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Scripts -->
+  <script src="js/chart.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
