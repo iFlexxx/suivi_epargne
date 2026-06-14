@@ -11,6 +11,10 @@ Application web progressive (PWA) légère pour suivre tes virements depuis ton 
 - **Statistiques** — diagramme camembert par catégorie, évolution mensuelle, moyenne par mois, solde à remettre
 - **Filtres** par période (mois en cours, 3 mois, année, tout)
 - **Bouton « Nouveau virement »** qui ouvre l'appli banque puis pré-affiche le formulaire
+- **Verrouillage par code PIN** (4 chiffres, stocké hashé en PBKDF2)
+- **Face ID / Touch ID** (WebAuthn natif iOS, optionnel en plus du code)
+- **Verrouillage auto** configurable (immédiat, 30 s, 1 / 5 / 15 min, au lancement uniquement)
+- **Écran privacy** instantané au passage en arrière-plan : tes données sont cachées dans le multitâche iOS
 - **Stockage 100% local** — tes données ne quittent jamais ton téléphone
 - **Export / import JSON** pour sauvegarde
 - **Mode hors-ligne** complet (service worker)
@@ -28,6 +32,7 @@ Application web progressive (PWA) légère pour suivre tes virements depuis ton 
    css/style.css
    js/app.js
    js/store.js
+   js/lock.js
    js/views.js
    js/chart.js
    icons/icon-192.png
@@ -45,6 +50,19 @@ Application web progressive (PWA) légère pour suivre tes virements depuis ton 
 2. Bouton Partager → **Sur l'écran d'accueil**
 3. L'icône Épargne apparaît, l'app s'ouvre en plein écran
 4. Toutes les données restent sur ton iPhone
+
+## 🔒 Verrouillage de l'app
+
+Réglages → **Code de verrouillage** → choisis un code à 4 chiffres (saisi 2 fois). Le code est hashé localement (PBKDF2, 100 k itérations, salt aléatoire), jamais stocké en clair.
+
+Une fois activé, tu peux :
+- **Activer Face ID / Touch ID** — proposé automatiquement après la création du code, ou via Réglages → Face ID / Touch ID. Utilise WebAuthn natif iOS (clé matérielle, biométrie jamais transmise à l'app). Le code reste utilisable en parallèle.
+- **Régler le verrouillage auto** — Immédiat (défaut), 30 s, 1 / 5 / 15 min, ou seulement au lancement.
+
+À chaque fois que l'app passe en arrière-plan, un **écran privacy** s'affiche immédiatement : si quelqu'un voit ton multitâche iOS, il ne verra que l'icône Épargne et pas tes données.
+
+> ⚠️ Si tu perds ton code, le seul moyen de récupérer l'accès est de supprimer puis réinstaller l'app depuis l'écran d'accueil (= perte de toutes les données locales). Pense à **exporter une sauvegarde** régulièrement.
+> ⚠️ Face ID via WebAuthn nécessite **HTTPS** — ça marche sur GitHub Pages, pas en `file://`.
 
 ## 🔗 Lien vers l'appli banque
 

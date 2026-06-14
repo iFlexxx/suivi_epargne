@@ -274,6 +274,25 @@
       <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
     </div>
     <div class="settings-list">
+      <div class="settings-section-label">Sécurité</div>
+      <button class="settings-row" id="lockToggleRow">
+        <span>🔒 Code de verrouillage</span>
+        <span class="row-value" id="lockToggleValue">Désactivé</span>
+      </button>
+      <button class="settings-row" id="changePinRow" hidden>
+        <span>✏️ Modifier le code</span>
+        <span class="chev">›</span>
+      </button>
+      <button class="settings-row" id="biometricRow" hidden>
+        <span>👤 Face ID / Touch ID</span>
+        <span class="row-value" id="biometricValue">Désactivé</span>
+      </button>
+      <button class="settings-row" id="autolockRow" hidden>
+        <span>⏱ Verrouillage auto</span>
+        <span class="row-value" id="autolockValue">—</span>
+      </button>
+
+      <div class="settings-section-label">Données</div>
       <button class="settings-row" id="manageCategoriesBtn">
         <span>🏷️ Gérer les catégories</span><span class="chev">›</span>
       </button>
@@ -306,12 +325,64 @@
     </div>
   </div>
 
+  <!-- Generic option picker sheet -->
+  <div id="optionSheet" class="sheet" hidden role="dialog">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="optionSheetTitle">Option</h2>
+      <button class="sheet-close icon-btn" data-close-sheet aria-label="Fermer">✕</button>
+    </div>
+    <div id="optionSheetList" class="option-list"></div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" hidden></div>
+
+  <!-- ========= LOCK OVERLAY ========= -->
+  <div id="lockOverlay" class="lock-overlay" hidden>
+    <div id="lockContent" class="lock-content">
+      <div class="lock-icon">€</div>
+      <div class="lock-title">Épargne</div>
+      <div id="lockMessage" class="lock-message">Entre ton code</div>
+      <div id="pinDots" class="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinPad" class="pin-pad">
+        <button class="pin-key" data-key="1">1</button>
+        <button class="pin-key" data-key="2">2</button>
+        <button class="pin-key" data-key="3">3</button>
+        <button class="pin-key" data-key="4">4</button>
+        <button class="pin-key" data-key="5">5</button>
+        <button class="pin-key" data-key="6">6</button>
+        <button class="pin-key" data-key="7">7</button>
+        <button class="pin-key" data-key="8">8</button>
+        <button class="pin-key" data-key="9">9</button>
+        <button class="pin-key faceid" id="faceIdBtn" hidden aria-label="Face ID">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 10V8a2 2 0 0 1 2-2h2"/>
+            <path d="M22 6h2a2 2 0 0 1 2 2v2"/>
+            <path d="M26 22v2a2 2 0 0 1-2 2h-2"/>
+            <path d="M10 26H8a2 2 0 0 1-2-2v-2"/>
+            <path d="M12 13v3"/>
+            <path d="M20 13v3"/>
+            <path d="M16 13v5l-1.5 1.5"/>
+            <path d="M12 21c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5"/>
+          </svg>
+        </button>
+        <button class="pin-key" data-key="0">0</button>
+        <button class="pin-key delete" data-key="del" aria-label="Effacer">⌫</button>
+      </div>
+      <button id="lockCancelBtn" class="lock-cancel" hidden>Annuler</button>
+    </div>
+  </div>
 
   <!-- Scripts -->
   <script src="js/chart.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/lock.js"></script>
   <script src="js/views.js"></script>
   <script src="js/app.js"></script>
   <script>

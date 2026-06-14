@@ -1,6 +1,6 @@
 // Service Worker — Épargne PWA
 // Bump CACHE_VERSION to force update of cached assets on next visit.
-const CACHE_VERSION = 'epargne-v1';
+const CACHE_VERSION = 'epargne-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './css/style.css',
   './js/app.js',
   './js/store.js',
+  './js/lock.js',
   './js/views.js',
   './js/chart.js',
   './icons/icon-192.png',

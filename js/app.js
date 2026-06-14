@@ -391,7 +391,112 @@ const App = (() => {
   }
 
   // ===================== Settings =====================
-  function openSettings() { openSheet('settingsSheet'); }
+  function openSettings() {
+    renderSecuritySettings();
+    openSheet('settingsSheet');
+  }
+
+  function renderSecuritySettings() {
+    const enabled = Lock.isEnabled();
+    document.getElementById('lockToggleValue').textContent = enabled ? 'Activé' : 'Désactivé';
+    document.getElementById('changePinRow').hidden = !enabled;
+    const bioAvailable = Lock.isBiometricAvailable();
+    document.getElementById('biometricRow').hidden = !(enabled && bioAvailable);
+    document.getElementById('biometricValue').textContent = Lock.isBiometricEnabled() ? 'Activé' : 'Désactivé';
+    document.getElementById('autolockRow').hidden = !enabled;
+    document.getElementById('autolockValue').textContent = Lock.getAutoLockLabel();
+  }
+
+  // Generic option picker
+  function pickOption(title, options, currentValue, onPick) {
+    document.getElementById('optionSheetTitle').textContent = title;
+    document.getElementById('optionSheetList').innerHTML = options.map(o => `
+      <button class="option-row ${String(o.value) === String(currentValue) ? 'selected' : ''}" data-val="${String(o.value)}">
+        <span>${Views.escapeHtml(o.label)}</span>
+        ${String(o.value) === String(currentValue) ? '<span class="check">✓</span>' : ''}
+      </button>
+    `).join('');
+    document.querySelectorAll('#optionSheetList .option-row').forEach(b => {
+      b.addEventListener('click', () => {
+        const v = b.dataset.val;
+        const opt = options.find(o => String(o.value) === v);
+        closeSheet('optionSheet');
+        if (opt) onPick(opt.value);
+      });
+    });
+    openSheet('optionSheet');
+  }
+
+  // ---- Lock settings flows ----
+  function toggleLock() {
+    if (Lock.isEnabled()) {
+      confirm('Désactiver le verrouillage ?', 'L\'app ne sera plus protégée par un code.', () => {
+        Lock.disable();
+        renderSecuritySettings();
+        toast('Verrouillage désactivé');
+      }, 'Désactiver');
+    } else {
+      // Fermer le sheet réglages pour montrer l'overlay PIN
+      closeSheet('settingsSheet');
+      setTimeout(() => {
+        Lock.showLockForSetup((ok) => {
+          if (!ok) return;
+          toast('Code activé');
+          // Propose Face ID si dispo
+          if (Lock.isBiometricAvailable()) {
+            setTimeout(() => {
+              confirm('Activer Face ID / Touch ID ?', 'Tu pourras déverrouiller avec la reconnaissance biométrique en plus du code.', async () => {
+                try {
+                  await Lock.registerBiometric();
+                  toast('Biométrie activée');
+                } catch (e) {
+                  toast('Activation impossible');
+                }
+              }, 'Activer');
+            }, 400);
+          }
+        });
+      }, 300);
+    }
+  }
+
+  function changePin() {
+    closeSheet('settingsSheet');
+    setTimeout(() => {
+      Lock.showLockForSetup((ok) => {
+        if (ok) toast('Code modifié');
+      });
+    }, 300);
+  }
+
+  async function toggleBiometric() {
+    if (Lock.isBiometricEnabled()) {
+      confirm('Désactiver la biométrie ?', 'Tu ne pourras plus déverrouiller avec Face ID / Touch ID.', () => {
+        Lock.disableBiometric();
+        renderSecuritySettings();
+        toast('Biométrie désactivée');
+      }, 'Désactiver');
+    } else {
+      try {
+        await Lock.registerBiometric();
+        renderSecuritySettings();
+        toast('Biométrie activée');
+      } catch (e) {
+        toast('Activation impossible');
+      }
+    }
+  }
+
+  function pickAutoLock() {
+    const opts = Lock.getAutoLockOptions();
+    const current = Lock.getSettings().autoLockDelay;
+    pickOption('Verrouillage auto', opts, current, (val) => {
+      Lock.setAutoLockDelay(val);
+      renderSecuritySettings();
+      // Re-rouvrir le sheet réglages
+      openSheet('settingsSheet');
+    });
+  }
 
   function manageCategories() {
     // Use the existing category sheet but without a target split
@@ -535,12 +640,16 @@ const App = (() => {
     document.getElementById('addCatBtn').addEventListener('click', addNewCategory);
 
     // Settings
+    document.getElementById('lockToggleRow').addEventListener('click', toggleLock);
+    document.getElementById('changePinRow').addEventListener('click', changePin);
+    document.getElementById('biometricRow').addEventListener('click', toggleBiometric);
+    document.getElementById('autolockRow').addEventListener('click', pickAutoLock);
     document.getElementById('manageCategoriesBtn').addEventListener('click', manageCategories);
     document.getElementById('exportDataBtn').addEventListener('click', exportData);
     document.getElementById('importDataBtn').addEventListener('click', importData);
     document.getElementById('importFileInput').addEventListener('change', handleImportFile);
     document.getElementById('resetDataBtn').addEventListener('click', resetAll);
-    document.getElementById('versionLabel').textContent = 'v1.0.0';
+    document.getElementById('versionLabel').textContent = 'v1.1.0';
 
     // Confirm modal
     document.getElementById('confirmOk').addEventListener('click', () => {
@@ -572,6 +681,7 @@ const App = (() => {
   // Boot
   document.addEventListener('DOMContentLoaded', () => {
     wire();
+    Lock.init();
     goTo('home');
   });
 
